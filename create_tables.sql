@@ -1,0 +1,50 @@
+-- create_tables.sql
+CREATE DATABASE IF NOT EXISTS ecommerce CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE ecommerce;
+
+CREATE TABLE IF NOT EXISTS users (
+  id_user INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  is_admin TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id_product INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  description TEXT,
+  image_url VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS carts (
+  id_cart INT AUTO_INCREMENT PRIMARY KEY,
+  id_user INT NOT NULL,
+  id_product INT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY user_product (id_user, id_product),
+  FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE,
+  FOREIGN KEY (id_product) REFERENCES products(id_product) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id_order INT AUTO_INCREMENT PRIMARY KEY,
+  id_user INT NOT NULL,
+  total_price DECIMAL(12,2) NOT NULL,
+  order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id_order_item INT AUTO_INCREMENT PRIMARY KEY,
+  id_order INT NOT NULL,
+  id_product INT NOT NULL,
+  quantity INT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (id_order) REFERENCES orders(id_order) ON DELETE CASCADE,
+  FOREIGN KEY (id_product) REFERENCES products(id_product) ON DELETE CASCADE
+);
